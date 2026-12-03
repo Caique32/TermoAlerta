@@ -12,8 +12,7 @@
     { "type": "wokwi-led", "id": "ledVerde", "top": 20, "left": 250, "attrs": { "color": "green", "label": "Normal" } },
     { "type": "wokwi-resistor", "id": "r2", "top": 110, "left": 245, "rotate": 90, "attrs": { "value": "220" } },
     { "type": "wokwi-led", "id": "ledVerm", "top": 20, "left": 330, "attrs": { "color": "red", "label": "Febre" } },
-    { "type": "wokwi-resistor", "id": "r3", "top": 110, "left": 325, "rotate": 90, "attrs": { "value": "220" } },
-    { "type": "wokwi-buzzer", "id": "bz1", "top": 200, "left": 200, "attrs": { "volume": "0.2" } }
+    { "type": "wokwi-resistor", "id": "r3", "top": 110, "left": 325, "rotate": 90, "attrs": { "value": "220" } }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
@@ -35,9 +34,7 @@
     [ "r2:2", "esp:GND.1", "black", [] ],
     [ "esp:33", "ledVerm:A", "red", [] ],
     [ "ledVerm:C", "r3:1", "black", [] ],
-    [ "r3:2", "esp:GND.1", "black", [] ],
-    [ "esp:25", "bz1:2", "purple", [] ],
-    [ "bz1:1", "esp:GND.3", "black", [] ]
+    [ "r3:2", "esp:GND.1", "black", [] ]
   ],
   "dependencies": {}
 }

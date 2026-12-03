@@ -6,7 +6,7 @@
   paciente e avisar o cuidador, pela internet, assim que houver febre.
 
   Sensor:     DS18B20 (temperatura corporal, protocolo 1-Wire)
-  Atuadores:  rele (aciona a luz de chamada da enfermagem), buzzer e LEDs
+  Atuadores:  rele (aciona a luz de chamada da enfermagem) e LEDs
   Protocolo:  MQTT (broker publico HiveMQ)
 
   Topicos MQTT:
@@ -36,7 +36,6 @@ const char* TOPICO_COMANDO     = "termoalerta/paciente1/comando";
 // ---------- Pinos ----------
 #define PINO_SENSOR     4    // DS18B20 (DQ) com resistor de 4,7 kOhm para 3,3 V
 #define PINO_RELE       26   // rele da luz de chamada da enfermagem
-#define PINO_BUZZER     25
 #define PINO_LED_VERDE  32   // temperatura normal
 #define PINO_LED_VERM   33   // febre
 
@@ -56,7 +55,6 @@ bool silenciado = false;
 bool emTeste = false;
 unsigned long fimTeste = 0;
 unsigned long ultimaLeitura = 0;
-unsigned long ultimoBip = 0;
 unsigned long contador = 0;
 float ultimaTemperatura = 0;
 
@@ -116,7 +114,6 @@ void ligarAlarme() {
 
 void desligarAlarme() {
   digitalWrite(PINO_RELE, LOW);
-  noTone(PINO_BUZZER);
 }
 
 // ---------- Leitura, publicacao e verificacao da febre ----------
@@ -188,14 +185,13 @@ void callback(char* topico, byte* payload, unsigned int tamanho) {
       silenciado = true;
       desligarAlarme();
       mqtt.publish(TOPICO_STATUS, "alarme_silenciado");
-      Serial.println(">> Alarme silenciado pelo cuidador.");
+      Serial.println(">> Alarme silenciado pelo cuidador (luz de chamada desligada).");
     } else if (msg == "testar") {
       emTeste = true;
       fimTeste = millis() + DURACAO_TESTE;
       digitalWrite(PINO_RELE, HIGH);
-      tone(PINO_BUZZER, 2000);
       mqtt.publish(TOPICO_STATUS, "alarme_teste");
-      Serial.println(">> Teste do alarme: rele e buzzer ligados por 3 s.");
+      Serial.println(">> Teste do alarme: rele ligado por 3 s.");
     }
   }
 
@@ -212,7 +208,6 @@ void callback(char* topico, byte* payload, unsigned int tamanho) {
 void setup() {
   Serial.begin(115200);
   pinMode(PINO_RELE, OUTPUT);
-  pinMode(PINO_BUZZER, OUTPUT);
   pinMode(PINO_LED_VERDE, OUTPUT);
   pinMode(PINO_LED_VERM, OUTPUT);
   digitalWrite(PINO_LED_VERDE, HIGH);
@@ -242,16 +237,9 @@ void loop() {
     fazerLeitura();
   }
 
-  // bipe de alerta enquanto houver febre e o alarme nao foi silenciado
-  if (febre && !silenciado && !emTeste && millis() - ultimoBip >= 1000) {
-    tone(PINO_BUZZER, 1500, 300);
-    ultimoBip = millis();
-  }
-
   // fim do teste do alarme
   if (emTeste && millis() >= fimTeste) {
     emTeste = false;
-    noTone(PINO_BUZZER);
     if (!(febre && !silenciado)) digitalWrite(PINO_RELE, LOW);
     mqtt.publish(TOPICO_STATUS, febre ? "febre" : "normal");
   }
